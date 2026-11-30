@@ -5,6 +5,8 @@ Two cross-platform Go utilities for working with Markdown:
 - **`mdv` — Markdown Viewer:** renders Markdown as styled text in a terminal.
 - **`mde` — Markdown Editor:** a minimal Nano-style TUI with inline Markdown styling and table formatting.
 
+![The mde editor displaying this README in a terminal](docs/images/mde-readme.png)
+
 Both commands accept absolute paths and paths relative to the current working directory. They are pure Go and do not invoke a shell, so the same binaries work from Bash, Fish, Zsh, Command Prompt, and PowerShell.
 
 ## Build
