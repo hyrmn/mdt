@@ -130,20 +130,20 @@ A missing file starts as an empty buffer and is created when saved. `mde` displa
 
 ### Keyboard shortcuts
 
-| Shortcut | Action |
-| --- | --- |
-| `Ctrl+X` or `Ctrl+C` | Exit; prompts before discarding unsaved changes |
-| `Ctrl+O` or `Ctrl+S` | Save |
-| `Ctrl+K` | Cut the selection, or the current line if there is no selection |
-| `Ctrl+U` | Paste the last cut text |
-| `Ctrl+^` or `Alt+A` | Start or clear a selection |
-| `Alt+T` or `F6` | Format the selected table, or the table under the cursor |
-| `Ctrl+G` | Show help; press any key to return |
-| Arrow keys | Move the cursor |
-| `Page Up` / `Page Down` | Move by one page |
-| `Home` / `End` | Move to line start/end |
-| `Ctrl+Home` / `Ctrl+End` | Move to document start/end |
-| `Tab` | Insert four spaces |
+| Shortcut                 | Action                                                          |
+| ------------------------ | --------------------------------------------------------------- |
+| `Ctrl+X` or `Ctrl+C`     | Exit; prompts before discarding unsaved changes                 |
+| `Ctrl+O` or `Ctrl+S`     | Save                                                            |
+| `Ctrl+K`                 | Cut the selection, or the current line if there is no selection |
+| `Ctrl+U`                 | Paste the last cut text                                         |
+| `Ctrl+^` or `Alt+A`      | Start or clear a selection                                      |
+| `Alt+T` or `F6`          | Format the selected table, or the table under the cursor        |
+| `Ctrl+G`                 | Show help; press any key to return                              |
+| Arrow keys               | Move the cursor                                                 |
+| `Page Up` / `Page Down`  | Move by one page                                                |
+| `Home` / `End`           | Move to line start/end                                          |
+| `Ctrl+Home` / `Ctrl+End` | Move to document start/end                                      |
+| `Tab`                    | Insert four spaces                                              |
 
 To format a table, place the cursor on any of its lines and press `F6` or `Alt+T`. To select it explicitly, press `Ctrl+^` (often entered as `Ctrl+6`, depending on the keyboard layout) or `Alt+A`, move to the last table row, then press `F6` or `Alt+T`. The formatter aligns columns using Unicode display widths, preserves alignment markers, and understands escaped pipes and pipes inside inline code.
 
