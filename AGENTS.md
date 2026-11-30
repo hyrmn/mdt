@@ -50,7 +50,7 @@ Do not launch an interactive editor as part of automated tests. Use tcell's simu
 ```text
 cmd/mdv/             Thin viewer CLI entry point
 cmd/mde/             Thin editor CLI entry point
-internal/viewer/     Glamour configuration and terminal rendering
+internal/viewer/     Glamour configuration, terminal rendering, and live file watching
 internal/editor/     Text buffer, inline highlighting, and tcell UI
 internal/tablefmt/   Unicode-aware Markdown pipe-table formatter
 .github/workflows/   CI and tag-triggered release automation
@@ -73,6 +73,8 @@ Keep reusable logic in `internal`, not in the command packages. Prefer focused, 
 - Images are text placeholders with hyperlink destinations. Do not fetch remote images or require Kitty, Sixel, iTerm, or similar graphics protocols.
 - Portable terminals have no standard application-controlled font sizing. Preserve the current heading emphasis approach rather than adding terminal-specific font-size escapes.
 - Tables intentionally use Glamour's full-width layout and wrapping behavior.
+- `mdv --live` uses `fsnotify` to watch the file's parent directory, supporting both direct writes and atomic-save replacement. It coalesces event bursts, re-renders after saves, and exits on `Ctrl+C`.
+- Live mode clears interactive terminal output with ANSI sequences. Do not emit those sequences when stdout is redirected; redirected live output appends each render without terminal control codes.
 
 ### Editor
 

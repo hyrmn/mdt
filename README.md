@@ -76,6 +76,7 @@ The Makefile uses a POSIX-compatible shell. The direct Go build commands above a
 mdv README.md
 mdv ./docs/guide.md
 mdv /absolute/path/to/guide.md
+mdv --live README.md
 ```
 
 PowerShell examples:
@@ -97,6 +98,20 @@ GLAMOUR_STYLE=light mdv README.md
 $env:GLAMOUR_STYLE = 'light'
 .\mdv.exe .\README.md
 ```
+
+### Live reload
+
+Use `--live` to keep `mdv` running and re-render the file whenever it is saved:
+
+```sh
+mdv --live README.md
+```
+
+```powershell
+.\mdv.exe --live .\README.md
+```
+
+The terminal is cleared and redrawn after each change. Both direct writes and editors that save by atomically replacing the file are supported. Press `Ctrl+C` to stop watching.
 
 ### Tables and images
 
@@ -146,14 +161,14 @@ Project layout:
 ```text
 cmd/mdv/             Viewer CLI
 cmd/mde/             Editor CLI
-internal/viewer/     Glamour renderer configuration
+internal/viewer/     Glamour renderer configuration and live file watching
 internal/editor/     Editor buffer, highlighting, and TUI
 internal/tablefmt/   Shared Markdown table formatter
 .github/workflows/   CI and release automation
 Makefile             Build, test, and packaging targets
 ```
 
-Key dependencies are Glamour for Markdown parsing/rendering, tcell for portable terminal input/output, and go-runewidth for Unicode-aware editing and table layout.
+Key dependencies are Glamour for Markdown parsing/rendering, fsnotify for cross-platform live file watching, tcell for portable terminal input/output, and go-runewidth for Unicode-aware editing and table layout.
 
 ### GitHub Actions
 
