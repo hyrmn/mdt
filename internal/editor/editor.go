@@ -118,6 +118,20 @@ func (e *Editor) handleKey(event *tcell.EventKey) {
 			e.buffer.ToggleMark()
 			e.selectionStatus()
 			return
+		case '1', '2', '3', '4':
+			level := int(event.Rune() - '0')
+			e.buffer.SetHeading(level)
+			e.status = fmt.Sprintf("H%d on current line", level)
+			return
+		case 'b', 'B':
+			e.surround("**", "Bold")
+			return
+		case 'i', 'I':
+			e.surround("_", "Italic")
+			return
+		case '`':
+			e.surround("`", "Code")
+			return
 		}
 	}
 
@@ -146,6 +160,8 @@ func (e *Editor) handleKey(event *tcell.EventKey) {
 		e.selectionStatus()
 	case tcell.KeyF6:
 		e.formatTable()
+	case tcell.KeyF7:
+		e.surround("`", "Code")
 	case tcell.KeyUp:
 		e.buffer.MoveVertical(-1)
 	case tcell.KeyDown:
@@ -217,6 +233,16 @@ func (e *Editor) save() bool {
 	e.confirmQuit = false
 	e.status = fmt.Sprintf("Wrote %d lines to %s", len(e.buffer.Lines()), e.path)
 	return true
+}
+
+func (e *Editor) surround(marker, label string) {
+	_, _, hadSelection := e.buffer.Selection()
+	e.buffer.Surround(marker)
+	if hadSelection {
+		e.status = label + ": wrapped selection in " + marker
+	} else {
+		e.status = label + ": inserted " + marker + " at cursor"
+	}
 }
 
 func (e *Editor) formatTable() {
@@ -391,6 +417,10 @@ func (e *Editor) drawHelp() {
 		"Ctrl+K            Cut selection or current line",
 		"Ctrl+U            Paste last cut",
 		"Ctrl+^ / Alt+A    Start or clear a selection",
+		"Alt+1 … Alt+4     Make the current line an H1–H4; repeat to remove",
+		"Alt+B             Wrap the selection in ** (no selection: insert **)",
+		"Alt+I             Wrap the selection in _  (no selection: insert _)",
+		"Alt+` / F7        Wrap the selection in `  (no selection: insert `)",
 		"Alt+T / F6        Format selected table or table at cursor",
 		"Ctrl+G            Open this help",
 		"Arrows            Move; Page Up/Down moves by a page",

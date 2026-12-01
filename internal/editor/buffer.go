@@ -321,6 +321,63 @@ func (b *Buffer) Paste(lines []string, wholeLines bool) {
 	b.dirty = true
 }
 
+// SetHeading makes the current line a level-n ATX heading. Applying the same
+// level again removes the heading marker.
+func (b *Buffer) SetHeading(level int) {
+	if level < 1 || level > 6 {
+		return
+	}
+	line := b.lines[b.cursor.Line]
+	hashes := 0
+	for hashes < len(line) && line[hashes] == '#' {
+		hashes++
+	}
+	body := line
+	if hashes >= 1 && hashes <= 6 && (len(line) == hashes || line[hashes] == ' ') {
+		body = strings.TrimLeft(line[hashes:], " ")
+	}
+	if hashes == level {
+		b.lines[b.cursor.Line] = body
+	} else if body == "" {
+		b.lines[b.cursor.Line] = strings.Repeat("#", level)
+	} else {
+		b.lines[b.cursor.Line] = strings.Repeat("#", level) + " " + body
+	}
+	b.cursor = b.clamp(b.cursor)
+	b.goalValid = false
+	b.dirty = true
+}
+
+// Surround wraps the selection with marker on both sides and keeps the wrapped
+// range selected. Without a selection it inserts marker at the cursor.
+func (b *Buffer) Surround(marker string) {
+	start, end, ok := b.Selection()
+	if !ok {
+		for _, r := range marker {
+			b.InsertRune(r)
+		}
+		return
+	}
+	markerRunes := utf8.RuneCountInString(marker)
+	startRunes := runeSlice(b.lines[start.Line])
+	cursor := Position{Line: end.Line, Column: end.Column}
+	if start.Line == end.Line {
+		b.lines[start.Line] = string(startRunes[:start.Column]) + marker +
+			string(startRunes[start.Column:end.Column]) + marker + string(startRunes[end.Column:])
+		cursor.Column += markerRunes
+	} else {
+		endRunes := runeSlice(b.lines[end.Line])
+		b.lines[start.Line] = string(startRunes[:start.Column]) + marker + string(startRunes[start.Column:])
+		b.lines[end.Line] = string(endRunes[:end.Column]) + marker + string(endRunes[end.Column:])
+	}
+	if b.mark != nil {
+		*b.mark = Position{Line: start.Line, Column: start.Column + markerRunes}
+	}
+	b.cursor = cursor
+	b.goalValid = false
+	b.dirty = true
+}
+
 // ReplaceLines replaces an inclusive line range and places the cursor at its start.
 func (b *Buffer) ReplaceLines(start, end int, replacement []string) {
 	if start < 0 || end < start || end >= len(b.lines) {

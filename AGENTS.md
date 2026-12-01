@@ -83,7 +83,7 @@ Keep reusable logic in `internal`, not in the command packages. Prefer focused, 
 - Preserve dirty-state behavior and unsaved-exit confirmation. A nonexistent input file is an empty buffer until the first save.
 - Input CRLF/CR line endings are normalized to LF in memory and when saved.
 - Tables stay raw except when the user explicitly invokes `F6` or `Alt+T` for the selected rows or table under the cursor.
-- Nano's `Ctrl+^` is `tcell.KeyCtrlCarat`; `Ctrl+Space` and `Alt+A` are also selection shortcuts. Keep `F6` as a fallback for terminals that do not transmit `Alt+T` reliably.
+- Nano's `Ctrl+^` is `tcell.KeyCtrlCarat`; `Ctrl+Space` and `Alt+A` are also selection shortcuts. Keep `F6` as a fallback for terminals that do not transmit `Alt+T` reliably, and `F7` for `` Alt+` ``.
 - Use `tcell.NewSimulationScreen` for drawing, keyboard, save/exit, and formatting tests. Test UTF-8 editing and cursor movement without requiring a real terminal.
 
 ### Table formatter

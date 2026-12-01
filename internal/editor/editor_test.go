@@ -60,6 +60,89 @@ func TestFormatRejectsNonTable(t *testing.T) {
 	}
 }
 
+func altKey(r rune) *tcell.EventKey {
+	return tcell.NewEventKey(tcell.KeyRune, r, tcell.ModAlt)
+}
+
+func TestAltNumberSetsAndTogglesHeading(t *testing.T) {
+	editor := newTestEditor(t, "title\n## existing\nplain")
+
+	editor.buffer.SetCursor(Position{Line: 0, Column: 2})
+	editor.handleKey(altKey('1'))
+	editor.buffer.SetCursor(Position{Line: 1})
+	editor.handleKey(altKey('3'))
+	editor.buffer.SetCursor(Position{Line: 2})
+	editor.handleKey(altKey('2'))
+	editor.handleKey(altKey('2'))
+
+	want := "# title\n### existing\nplain"
+	if got := editor.buffer.Text(); got != want {
+		t.Fatalf("buffer =\n%s\nwant:\n%s", got, want)
+	}
+	if !editor.buffer.Dirty() {
+		t.Fatal("heading change did not mark the buffer dirty")
+	}
+}
+
+func TestAltBSurroundsSelection(t *testing.T) {
+	editor := newTestEditor(t, "one two three")
+	editor.buffer.SetCursor(Position{Column: 4})
+	editor.buffer.ToggleMark()
+	editor.buffer.SetCursor(Position{Column: 7})
+	editor.handleKey(altKey('b'))
+
+	if got, want := editor.buffer.Text(), "one **two** three"; got != want {
+		t.Fatalf("buffer = %q, want %q", got, want)
+	}
+	start, end, ok := editor.buffer.Selection()
+	if !ok || start.Column != 6 || end.Column != 9 {
+		t.Fatalf("selection after wrap = %v, %v, %v; want columns 6..9", start, end, ok)
+	}
+}
+
+func TestAltBSurroundsMultilineSelection(t *testing.T) {
+	editor := newTestEditor(t, "first line\nsecond line")
+	editor.buffer.SetCursor(Position{Line: 0, Column: 6})
+	editor.buffer.ToggleMark()
+	editor.buffer.SetCursor(Position{Line: 1, Column: 6})
+	editor.handleKey(altKey('`'))
+
+	want := "first `line\nsecond` line"
+	if got := editor.buffer.Text(); got != want {
+		t.Fatalf("buffer =\n%s\nwant:\n%s", got, want)
+	}
+}
+
+func TestAltSurroundWithoutSelectionInsertsMarker(t *testing.T) {
+	for _, test := range []struct {
+		key  rune
+		want string
+	}{
+		{'b', "ab**"},
+		{'i', "ab_"},
+		{'`', "ab`"},
+	} {
+		editor := newTestEditor(t, "ab")
+		editor.buffer.SetCursor(Position{Column: 2})
+		editor.handleKey(altKey(test.key))
+		if got := editor.buffer.Text(); got != test.want {
+			t.Errorf("Alt+%c buffer = %q, want %q", test.key, got, test.want)
+		}
+	}
+}
+
+func TestF7WrapsSelectionLikeAltBacktick(t *testing.T) {
+	editor := newTestEditor(t, "use code here")
+	editor.buffer.SetCursor(Position{Column: 4})
+	editor.buffer.ToggleMark()
+	editor.buffer.SetCursor(Position{Column: 8})
+	editor.handleKey(tcell.NewEventKey(tcell.KeyF7, 0, tcell.ModNone))
+
+	if got, want := editor.buffer.Text(), "use `code` here"; got != want {
+		t.Fatalf("buffer = %q, want %q", got, want)
+	}
+}
+
 func TestSaveAndUnsavedExit(t *testing.T) {
 	editor := newTestEditor(t, "before")
 	editor.path = filepath.Join(t.TempDir(), "note.md")

@@ -139,6 +139,10 @@ A missing file starts as an empty buffer and is created when saved. `mde` displa
 | `Ctrl+K`                 | Cut the selection, or the current line if there is no selection |
 | `Ctrl+U`                 | Paste the last cut text                                         |
 | `Ctrl+^` or `Alt+A`      | Start or clear a selection                                      |
+| `Alt+1` … `Alt+4`        | Make the current line an H1–H4; repeat to remove the heading    |
+| `Alt+B`                  | Wrap the selection in `**`, or insert `**` without a selection  |
+| `Alt+I`                  | Wrap the selection in `_`, or insert `_` without a selection    |
+| ``Alt+` `` or `F7`       | Wrap the selection in backticks, or insert a backtick           |
 | `Alt+T` or `F6`          | Format the selected table, or the table under the cursor        |
 | `Ctrl+G`                 | Show help; press any key to return                              |
 | Arrow keys               | Move the cursor                                                 |
@@ -149,7 +153,7 @@ A missing file starts as an empty buffer and is created when saved. `mde` displa
 
 To format a table, place the cursor on any of its lines and press `F6` or `Alt+T`. To select it explicitly, press `Ctrl+^` (often entered as `Ctrl+6`, depending on the keyboard layout) or `Alt+A`, move to the last table row, then press `F6` or `Alt+T`. The formatter aligns columns using Unicode display widths, preserves alignment markers, and understands escaped pipes and pipes inside inline code.
 
-`F6` is provided because some terminals or keyboard layouts do not transmit `Alt+T` consistently. Windows Terminal or another modern terminal is recommended on Windows for the best color and keyboard support.
+`F6` is provided because some terminals or keyboard layouts do not transmit `Alt+T` consistently, and `F7` for the same reason with `` Alt+` ``. Windows Terminal or another modern terminal is recommended on Windows for the best color and keyboard support.
 
 ## Development
 
